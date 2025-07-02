@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One bite controller</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #ffe5b4;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        .title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        .image-container {
+            width: 300px;
+            margin: 0 auto 30px;
+        }
+        .rice-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: opacity 0.3s ease;
+        }
+        .value-display {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .rice-amount-text {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        .slider-container {
+            margin: 20px 0;
+        }
+        .slider {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #ddd, #bbb);
+            outline: none;
+            appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        .slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        .instructions {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">One bite controller<br/>(還不會ROS只有靜態)</div>
+
+        <div class="image-container">
+            <img src="r0.png" alt="湯匙 + 米飯" class="rice-image" id="riceImage">
+        </div>
+
+        <div class="value-display" id="valueDisplay">0.0</div>
+        <div class="rice-amount-text" id="riceText">無米飯</div>
+
+        <div class="slider-container">
+            <input type="range" id="riceSlider" class="slider" min="0" max="2" step="0.1" value="0">
+            <div class="range-labels">
+                <span>0.0</span>
+                <span>1.0</span>
+                <span>2.0</span>
+            </div>
+        </div>
+
+        <div class="instructions">
+            拖動滑桿調整米飯份量（0.0–2.0，至小數第一位）
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('riceSlider');
+        const riceImage = document.getElementById('riceImage');
+        const valueDisplay = document.getElementById('valueDisplay');
+        const riceText = document.getElementById('riceText');
+
+        const riceLevels = [
+            {v: 0.00, src: 'r0.png',   label: '無米飯'},
+            {v: 0.33, src: 'r033.png', label: '少量米飯'},
+            {v: 0.66, src: 'r066.png', label: '一些米飯'},
+            {v: 1.00, src: 'r1.png',   label: '適量米飯'},
+            {v: 1.33, src: 'r133.png', label: '較多米飯'},
+            {v: 1.66, src: 'r166.png', label: '很多米飯'},
+            {v: 2.00, src: 'r2.png',   label: '滿滿米飯'}
+        ];
+
+        function updateRice() {
+            const val = parseFloat(slider.value);
+            valueDisplay.textContent = val.toFixed(1);
+
+            let closest = riceLevels[0];
+            let diff = Math.abs(val - closest.v);
+            riceLevels.slice(1).forEach(level => {
+                const d = Math.abs(val - level.v);
+                if (d < diff) { diff = d; closest = level; }
+            });
+
+            riceImage.src = closest.src;
+            riceImage.alt = closest.label;
+            riceText.textContent = closest.label;
+        }
+
+        slider.addEventListener('input', updateRice);
+        updateRice();
+    </script>
+</body>
+</html>
